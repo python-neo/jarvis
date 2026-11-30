@@ -1,0 +1,26 @@
+[project]
+name = "jarvis"
+version = "0.1.0"
+description = "An AI agent that makes your work more efficient."
+readme = "README.md"
+authors = [
+    { name = "Aarav Agarwal", email = "279409447+python-neo@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-openai>=1.8.5",
+    "python-dotenv>=1.2.4",
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+jarvis = "jarvis:main.main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.17.6",
+]
