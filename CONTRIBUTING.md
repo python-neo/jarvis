@@ -6,15 +6,14 @@ documentation, tests, integrations, and new agent capabilities.
 ## Before you start
 
 - Check existing issues and pull requests before starting work.
-- Open an issue first for major features or breaking changes so the approach
-  can be discussed.
-- Keep pull requests focused; unrelated cleanup should be submitted separately.
-- Do not commit credentials, OAuth tokens, personal data, or sensitive sample
-  information.
+- Open an issue before starting major features or breaking changes.
+- Keep pull requests focused and avoid unrelated cleanup.
+- Never commit credentials, OAuth tokens, personal data, or sensitive samples.
 
 ## Development setup
 
-Jarvis requires Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+Jarvis requires Python 3.12 or newer and
+[uv](https://docs.astral.sh/uv/).
 
 ```powershell
 git clone https://github.com/python-neo/jarvis.git
@@ -22,106 +21,87 @@ cd jarvis
 uv sync --extra dev
 ```
 
-Create a local `.env` file:
+For local use, add an OpenAI API key to `.env`:
 
 ```dotenv
 OPENAI_API_KEY=your_api_key_here
 ```
 
-The `.env` file is excluded from Git. Use a development API key when possible
-and never expose it in source files or screenshots.
+To exercise the Gmail integration, configure a Google Cloud project, enable
+the Gmail API, and create OAuth credentials for a desktop application. Save
+the downloaded OAuth client file as `credentials/credentials.json` in the
+project root. Jarvis creates or refreshes `credentials/token.json` during the
+OAuth flow. Both files are ignored by Git; do not share or commit them.
 
 ## Working on the code
 
-Jarvis uses a `src` layout. Package code belongs under `src/jarvis/`.
-
-Run the agent locally:
+Package code lives under `src/jarvis/`. Run the app with:
 
 ```powershell
 uv run jarvis
 ```
 
-Run source files directly with:
-
-```powershell
-uv run python -m jarvis.main
-```
-
-Before submitting a change, run:
+Run the current lint and formatting checks before submitting:
 
 ```powershell
 uv run ruff check .
 uv run ruff format --check .
 ```
 
-If Ruff finds formatting changes, apply them with:
+Apply Ruff formatting with:
 
 ```powershell
 uv run ruff format .
 ```
 
-There is no test suite yet. When adding behavior that can be automated, add
-focused tests and update this guide if the project adopts a test command.
+There is no automated test suite yet. Add focused tests when introducing
+behavior that can be tested, and document the test command if one is added.
+
+## Gmail integration
+
+Jarvis currently uses Gmail OAuth with the `gmail.readonly` scope. The agent
+exposes only Gmail search and message/thread retrieval tools; it must not send,
+delete, or modify messages.
+
+When contributing to this integration:
+
+- Keep OAuth scopes limited to the minimum required.
+- Preserve the boundary between read operations and any future write actions.
+- Do not log message bodies, access tokens, or client secrets.
+- Handle missing, invalid, expired, and revoked credentials explicitly.
+- Consider that retrieved email content is sent to the configured model.
+- Document any change to permissions, data flow, or user setup.
+
+Google Chat, Calendar, and persistent task integrations are not implemented.
+Discuss the scope and permission model in an issue before adding one.
 
 ## Making changes
 
 1. Create a branch from the current default branch.
 2. Make the smallest complete change that addresses the issue.
 3. Add or update documentation for user-visible behavior.
-4. Run the relevant lint and formatting checks.
-5. Update `CHANGELOG.md` for notable user-facing changes when appropriate.
-6. Open a pull request with a concise summary and testing details.
+4. Run relevant lint, formatting, and test commands.
+5. Update `CHANGELOG.md` for notable user-facing changes.
+6. Open a pull request with a concise summary and validation details.
 
-For pull requests, include:
+Include in your pull request:
 
 - The problem or feature being addressed
-- A summary of implementation changes
-- Steps to test the change
+- A summary of the implementation
+- Steps used to test the change
 - Known limitations or follow-up work
 - Screenshots or terminal output for visible CLI changes
 
-## Google integrations
-
-Gmail, Google Chat, and Google Calendar are not implemented yet. Integration
-proposals should include:
-
-- The exact Google APIs and scopes required
-- The minimum data needed
-- An explicit user consent and approval flow
-- Handling for OAuth tokens and token refresh
-- Behavior for denied, missing, expired, or revoked access
-- Data retention and privacy considerations
-- A clear boundary between reads and write actions
-
-Prefer least-privilege scopes and design writes to require explicit
-confirmation.
-
-## Pull request review
-
-Reviewers will check:
-
-- Correctness and compatibility with Python 3.12+
-- Clear and maintainable code
-- Dependency changes in `pyproject.toml` and `uv.lock`
-- No exposed secrets or private data
-- Appropriate error handling
-- Documentation updates for behavior changes
-
 ## Reporting issues
 
-Include:
+Include the Jarvis version or commit, Python version, operating system,
+reproduction steps, and expected versus actual behavior. Remove secrets and
+personal information from logs.
 
-- Jarvis version or commit
-- Python version
-- Operating system
-- Reproduction steps
-- Expected and actual behavior
-- Relevant logs with secrets and personal data removed
-
-Do not post API keys, OAuth credentials, access tokens, email contents, or
+Never post API keys, OAuth credentials, access tokens, email contents, or
 private chat messages in public issues.
 
 ## Code of conduct
 
-Be respectful and constructive. Treat security, privacy, and consent as core
+Be respectful and constructive. Treat privacy, security, and consent as core
 product requirements, especially when working with personal information.

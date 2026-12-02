@@ -10,7 +10,8 @@ wheels/
 .venv
 
 # Caches
-.ruff-cache
+.ruff_cache
 
 # Project files
 .env
+/credentials
