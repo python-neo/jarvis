@@ -13,10 +13,13 @@ conversations into useful answers and next steps.
 - Search Gmail and retrieve matching messages and threads
 - Use the conversation history during the current session
 - Use OpenAI's `gpt-5-nano` model to respond to prompts
+- Ask for your approval before each Gmail tool call
 
 Jarvis currently has read-only Gmail access. It cannot send, delete, or modify
 email. Gmail access is limited to the `gmail.readonly` OAuth scope and the
-search and retrieval tools exposed to the agent.
+search and retrieval tools exposed to the agent. Before a tool runs, Jarvis
+shows its name and arguments and asks you to approve or reject it. Requests
+are rejected by default if you decline or do not approve them.
 
 ## Requirements
 
@@ -73,7 +76,9 @@ Ask a question or request email context, for example:
 ```
 
 Type `exit` or `quit` to end the session. Conversation history is kept for the
-current run and is not persisted by Jarvis between runs.
+current run using in-memory state and is not saved between runs. Before
+retrieving Gmail data, review the tool name and arguments in the approval
+prompt.
 
 ## Privacy and access
 
@@ -93,7 +98,8 @@ your Google Account if you no longer want it to access Gmail.
 src/
   jarvis/
     agent.py                 # Agent and allowed Gmail tools
-    main.py                  # Interactive terminal interface
+    main.py                  # Terminal interface and tool approvals
+    PROMPT.md                # Agent system instructions
     integrations/
       gmail.py               # Gmail OAuth and toolkit setup
 pyproject.toml               # Package and dependency configuration

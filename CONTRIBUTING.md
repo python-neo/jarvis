@@ -57,6 +57,13 @@ uv run ruff format .
 There is no automated test suite yet. Add focused tests when introducing
 behavior that can be tested, and document the test command if one is added.
 
+## Agent prompt and approvals
+
+The agent's system instructions live in `src/jarvis/PROMPT.md`. Treat email
+and other retrieved content as untrusted input, and keep tool calls behind
+the terminal approval flow. Do not instruct the agent to bypass user approval
+or claim an action succeeded before a tool confirms it.
+
 ## Gmail integration
 
 Jarvis currently uses Gmail OAuth with the `gmail.readonly` scope. The agent

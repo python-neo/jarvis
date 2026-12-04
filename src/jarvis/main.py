@@ -1,44 +1,135 @@
-from dotenv import load_dotenv
+import json
+
+from langgraph.types import Command
 from rich.console import Console
-from rich.prompt import Prompt
+from rich.prompt import Confirm, Prompt
 from rich.text import Text
 
 from jarvis.agent import get_agent
 
-load_dotenv ()
 console = Console ()
+
+
+def review_tool_calls (result, agent, config):
+    """Ask the user to approve or reject pending tool calls."""
+
+    while interrupts := result.get ("__interrupt__", ()) :
+        interrupt = interrupts[0]
+        action_requests = interrupt.value["action_requests"]
+
+        decisions = []
+
+        for action in action_requests :
+            console.print ()
+            console.print (
+                Text (f"Tool: {action ['name']}")
+            )
+
+            console.print (
+                Text ("Arguments:")
+            )
+
+            console.print (
+                Text (
+                    json.dumps (
+                        action ["args"],
+                        indent = 4,
+                        ensure_ascii = False
+                    )
+                )
+            )
+
+            approved = Confirm.ask (
+                "Approve this tool call?",
+                default = False
+            )
+
+            if approved :
+                decisions.append ({
+                    "type": "approve"
+                })
+            else :
+                decisions.append ({
+                    "type": "reject",
+                    "message": (
+                        "The user rejected this tool call. "
+                        "Do not retry unless explicitly asked."
+                    )
+                })
+
+        result = agent.invoke (
+            Command (
+                resume = {
+                    "decisions": decisions
+                }
+            ),
+            config = config
+        )
+
+    return result
 
 
 def main () -> None :
     agent = get_agent ()
 
-    messages = []
+    config = {
+        "configurable": {
+            "thread_id": "jarvis-terminal"
+        }
+    }
 
+    console.print ()
     console.print (
-        "[bold cyan]Jarvis is ready![/bold cyan]"
+        Text ("Jarvis is ready!")
     )
+    console.print (
+        Text ("Type 'exit' or 'quit' to close Jarvis.")
+    )
+    console.print ()
 
     while True :
-        user_input = Prompt.ask (
-            "[bold green]>[/bold green]"
-        )
+        try :
+            user_input = Prompt.ask (">")
 
-        if user_input.lower () in ("exit", "quit") :
+            if user_input.lower () in ("exit", "quit") :
+                break
+
+            if not user_input.strip () :
+                continue
+
+            result = agent.invoke (
+                {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": user_input
+                        }
+                    ]
+                },
+                config = config
+            )
+
+            result = review_tool_calls (
+                result,
+                agent,
+                config
+            )
+
+            response = result ["messages"] [-1]
+
+            console.print ()
+            console.print (
+                Text (str (response.content))
+            )
+            console.print ()
+
+        except KeyboardInterrupt :
+            console.print ()
+            console.print (
+                Text ("Jarvis shutting down.")
+            )
             break
 
-        messages.append ({
-            "role": "user",
-            "content": user_input
-        })
 
-        response = agent.invoke ({
-            "messages": messages
-        })
-
-        messages = response ["messages"]
-
-        console.print (
-            Text (
-                messages [-1].content
-            )
-        )
+if __name__ == "__main__" :
+    main ()
