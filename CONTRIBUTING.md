@@ -21,17 +21,18 @@ cd jarvis
 uv sync --extra dev
 ```
 
-For local use, add an OpenAI API key to `.env`:
+For local use, set an OpenAI API key in the terminal session:
 
-```dotenv
-OPENAI_API_KEY=your_api_key_here
+```powershell
+$env:OPENAI_API_KEY = "your_api_key_here"
 ```
 
-To exercise the Gmail integration, configure a Google Cloud project, enable
-the Gmail API, and create OAuth credentials for a desktop application. Save
-the downloaded OAuth client file as `credentials/credentials.json` in the
-project root. Jarvis creates or refreshes `credentials/token.json` during the
-OAuth flow. Both files are ignored by Git; do not share or commit them.
+To exercise the Google integrations, configure a Google Cloud project, enable
+the Gmail and Google Calendar APIs, and create OAuth credentials for a desktop
+application. Save the downloaded OAuth client file as
+`credentials/credentials.json` in the project root. Jarvis stores separate
+tokens in `credentials/token.json` and `credentials/calendar_token.json`.
+These files are ignored by Git; do not share or commit them.
 
 ## Working on the code
 
@@ -64,23 +65,33 @@ and other retrieved content as untrusted input, and keep tool calls behind
 the terminal approval flow. Do not instruct the agent to bypass user approval
 or claim an action succeeded before a tool confirms it.
 
-## Gmail integration
+## Google integrations
 
-Jarvis currently uses Gmail OAuth with the `gmail.readonly` scope. The agent
-exposes only Gmail search and message/thread retrieval tools; it must not send,
-delete, or modify messages.
+Jarvis requests Gmail `readonly`, `compose`, and `send` scopes, plus the
+Google Calendar `calendar` scope. The Calendar scope permits access to and
+modification of calendars. Gmail tools can search, retrieve messages, create
+drafts, and send messages. Calendar tools can search, create, update, move,
+and delete events. Every tool call must remain behind the terminal approval
+flow, which displays the tool name and arguments and defaults to rejecting
+the request.
 
-When contributing to this integration:
+If existing OAuth tokens do not include the new permissions, remove the
+corresponding local token file and complete consent again. Never include
+tokens in commits or issue reports.
+
+When changing these integrations:
 
 - Keep OAuth scopes limited to the minimum required.
-- Preserve the boundary between read operations and any future write actions.
+- Do not add capabilities or permissions without documenting them.
 - Do not log message bodies, access tokens, or client secrets.
 - Handle missing, invalid, expired, and revoked credentials explicitly.
-- Consider that retrieved email content is sent to the configured model.
+- Consider that retrieved email and calendar data is sent to the configured
+  model.
+- Preserve user approval for operations that access or change external data.
 - Document any change to permissions, data flow, or user setup.
 
-Google Chat, Calendar, and persistent task integrations are not implemented.
-Discuss the scope and permission model in an issue before adding one.
+Google Chat and persistent task integrations are not implemented. Discuss the
+scope and permission model in an issue before adding them.
 
 ## Making changes
 

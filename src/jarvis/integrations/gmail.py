@@ -11,12 +11,19 @@ PROJECT_ROOT = Path (__file__).resolve ().parents[3]
 CREDENTIALS_DIR = PROJECT_ROOT / "credentials"
 
 
-def get_gmail_toolkit () -> GmailToolkit:
+GMAIL_SCOPES = [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.compose",
+    "https://www.googleapis.com/auth/gmail.send"
+]
+
+
+def get_gmail_toolkit () -> GmailToolkit :
+    """Create an authenticated Gmail toolkit."""
+
     credentials = get_google_credentials (
         token_file = str (CREDENTIALS_DIR / "token.json"),
-        scopes = [
-            "https://www.googleapis.com/auth/gmail.readonly"
-        ],
+        scopes = GMAIL_SCOPES,
         client_secrets_file = str (
             CREDENTIALS_DIR / "credentials.json"
         )
