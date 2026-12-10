@@ -1,12 +1,13 @@
 from pathlib import Path
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langchain.agents.middleware import HumanInTheLoopMiddleware, InterruptOnConfig
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 
-from jarvis.integrations.calendar import get_calendar_tools
-from jarvis.integrations.gmail import get_gmail_toolkit
+from .integrations.calendar import get_calendar_tools
+from .integrations.gmail import get_gmail_tools
+from .integrations.tasks import get_tasks_tools
 
 PROMPT_PATH = Path (__file__).parent / "PROMPT.md"
 
@@ -23,8 +24,9 @@ def get_tools () :
     """Load tools from the available integrations."""
 
     tools = [
-        *get_gmail_toolkit ().get_tools (),
-        *get_calendar_tools ()
+        *get_gmail_tools (),
+        *get_calendar_tools (),
+        *get_tasks_tools ()
     ]
 
     return tools
@@ -40,7 +42,7 @@ def get_agent (tools = None) :
     if tools is None :
         tools = get_tools ()
 
-    approval_policy = {
+    approval_policy : dict [str, bool | InterruptOnConfig] = {
         tool.name : True
         for tool in tools
     }

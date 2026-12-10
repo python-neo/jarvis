@@ -1,5 +1,6 @@
 import json
 
+from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 from rich.console import Console
 from rich.prompt import Confirm, Prompt
@@ -14,8 +15,8 @@ def review_tool_calls (result, agent, config):
     """Ask the user to approve or reject pending tool calls."""
 
     while interrupts := result.get ("__interrupt__", ()) :
-        interrupt = interrupts[0]
-        action_requests = interrupt.value["action_requests"]
+        interrupt = interrupts [0]
+        action_requests = interrupt.value ["action_requests"]
 
         decisions = []
 
@@ -72,11 +73,11 @@ def review_tool_calls (result, agent, config):
 def main () -> None :
     agent = get_agent ()
 
-    config = {
-        "configurable": {
+    config = RunnableConfig (
+        configurable = {
             "thread_id": "jarvis-terminal"
         }
-    }
+    )
 
     console.print ()
     console.print (
@@ -97,23 +98,33 @@ def main () -> None :
             if not user_input.strip () :
                 continue
 
-            result = agent.invoke (
-                {
-                    "messages": [
-                        {
-                            "role": "user",
-                            "content": user_input
-                        }
-                    ]
-                },
-                config = config
-            )
+            try :
+                result = agent.invoke (
+                    {
+                        "messages": [
+                            {
+                                "role": "user",
+                                "content": user_input
+                            }
+                        ]
+                    },
+                    config = config
+                )
 
-            result = review_tool_calls (
-                result,
-                agent,
-                config
-            )
+                result = review_tool_calls (
+                    result,
+                    agent,
+                    config
+                )
+            # Google toolkit wrappers re-raise API failures as generic exceptions.
+            except Exception as error :  # noqa: BLE001
+                console.print (
+                    Text (
+                        f"Request failed: {error}",
+                        style = "bold red"
+                    )
+                )
+                continue
 
             response = result ["messages"] [-1]
 

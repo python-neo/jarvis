@@ -8,6 +8,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+### Added
+
+- Added Google Tasks tools to list, retrieve, create, update, and delete
+  tasks.
+- Added shared Google OAuth credentials for Gmail, Calendar, and Tasks.
+- Added explicit safe defaults and clearer action guidance for the agent.
+
+### Changed
+
+- Require approval for every tool call, including read-only calls.
+- Keep the terminal session running and report an error when an integration
+  request fails.
+- Use a typed LangGraph configuration for the terminal conversation.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
@@ -49,7 +65,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Basic AI prompting
 
-[Unreleased]: https://github.com/python-neo/jarvis/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/python-neo/jarvis/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/python-neo/jarvis/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/python-neo/jarvis/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/python-neo/jarvis/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/python-neo/jarvis/compare/v0.1.0...v0.2.0

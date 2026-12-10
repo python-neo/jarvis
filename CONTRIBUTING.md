@@ -28,11 +28,11 @@ $env:OPENAI_API_KEY = "your_api_key_here"
 ```
 
 To exercise the Google integrations, configure a Google Cloud project, enable
-the Gmail and Google Calendar APIs, and create OAuth credentials for a desktop
-application. Save the downloaded OAuth client file as
-`credentials/credentials.json` in the project root. Jarvis stores separate
-tokens in `credentials/token.json` and `credentials/calendar_token.json`.
-These files are ignored by Git; do not share or commit them.
+the Gmail, Google Calendar, and Google Tasks APIs, and create OAuth
+credentials for a desktop application. Save the downloaded OAuth client file
+as `credentials/credentials.json` in the project root. Jarvis stores the
+shared OAuth token in `credentials/token.json`. These files are ignored by
+Git; do not share or commit them.
 
 ## Working on the code
 
@@ -60,23 +60,24 @@ behavior that can be tested, and document the test command if one is added.
 
 ## Agent prompt and approvals
 
-The agent's system instructions live in `src/jarvis/PROMPT.md`. Treat email
-and other retrieved content as untrusted input, and keep tool calls behind
-the terminal approval flow. Do not instruct the agent to bypass user approval
-or claim an action succeeded before a tool confirms it.
+The agent's system instructions and safe defaults live in
+`src/jarvis/PROMPT.md`. Keep them aligned with the tools actually registered
+by `agent.py`. Treat retrieved content as untrusted input and keep every tool
+call behind the terminal approval flow. Do not instruct the agent to bypass
+approval or claim an action succeeded before a tool confirms it.
 
 ## Google integrations
 
-Jarvis requests Gmail `readonly`, `compose`, and `send` scopes, plus the
-Google Calendar `calendar` scope. The Calendar scope permits access to and
-modification of calendars. Gmail tools can search, retrieve messages, create
+Jarvis requests Gmail read, compose, and send scopes, plus Google Calendar
+and Google Tasks scopes. Gmail tools can search, retrieve messages, create
 drafts, and send messages. Calendar tools can search, create, update, move,
-and delete events. Every tool call must remain behind the terminal approval
-flow, which displays the tool name and arguments and defaults to rejecting
-the request.
+and delete events. Tasks tools can list, retrieve, create, update, and delete
+tasks. Every tool call, including reads, must remain behind the terminal
+approval flow, which displays the tool name and arguments and defaults to
+rejecting the request.
 
-If existing OAuth tokens do not include the new permissions, remove the
-corresponding local token file and complete consent again. Never include
+If the existing OAuth token does not include the required permissions,
+remove `credentials/token.json` and complete consent again. Never include
 tokens in commits or issue reports.
 
 When changing these integrations:
@@ -90,8 +91,8 @@ When changing these integrations:
 - Preserve user approval for operations that access or change external data.
 - Document any change to permissions, data flow, or user setup.
 
-Google Chat and persistent task integrations are not implemented. Discuss the
-scope and permission model in an issue before adding them.
+Google Chat is not implemented. Discuss the required scope and permission
+model in an issue before adding another integration.
 
 ## Making changes
 
