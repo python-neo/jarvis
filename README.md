@@ -1,12 +1,12 @@
 # Jarvis
 
-Jarvis is an AI assistant for Gmail, Google Calendar, and Google Tasks. It
-helps you find information, manage your schedule, and keep track of tasks
-from an interactive terminal.
+Jarvis is an AI assistant for Gmail, Google Calendar, Google Tasks, web
+search, and Wikipedia. It helps you find information, manage your schedule,
+and keep track of tasks from an interactive terminal.
 
 > **Project status:** Jarvis is under active development. It currently offers
-> an interactive terminal assistant with Gmail, Google Calendar, and Google
-> Tasks integrations.
+> an interactive terminal assistant with Gmail, Google Calendar, Google
+> Tasks, DDGS search, and Wikipedia integrations.
 
 ## What it can do
 
@@ -15,14 +15,18 @@ from an interactive terminal.
 - Create email drafts and send email
 - Search, create, update, move, and delete Google Calendar events
 - List, retrieve, create, update, and delete Google Tasks
+- Search the web, news, images, videos, and books with DDGS
+- Extract readable content from a relevant web page
+- Search Wikipedia articles and retrieve article sections or full text
 - Use the conversation history during the current session
-- Use OpenAI's `gpt-5-nano` model to respond to prompts
+- Use OpenAI's `gpt-6-luna` model to respond to prompts
 
 Jarvis requests Gmail read, compose, and send permissions, plus Google
 Calendar and Google Tasks access. It can send email and create, update, move,
 or delete calendar events and tasks. It does not expose Gmail delete tools.
-Before every tool call, Jarvis displays the tool name and arguments and asks
-you to approve or reject the call. Approval defaults to no.
+Before every tool call, including searches and reads, Jarvis displays the
+tool name and arguments and asks you to approve or reject the call. Approval
+defaults to no.
 
 ## Requirements
 
@@ -96,12 +100,14 @@ displayed tool and arguments before approving.
 
 ## Privacy and access
 
-Jarvis sends prompts and any retrieved email, calendar, or task content to
-the configured OpenAI model to generate responses. Google tools can also
-send email and change calendar events or tasks after you approve the
-displayed arguments. Review the data-handling terms of the services you use
-and avoid connecting accounts containing information you do not want
-processed by those services.
+Jarvis sends prompts and retrieved email, calendar, task, or Wikipedia
+content to the configured OpenAI model to generate responses. Google tools
+can also send email and change calendar events or tasks after you approve
+the displayed arguments. DDGS search queries are sent to external search
+services, and extracted page content may be sent to the configured model.
+Review the data-handling terms of the services you use and avoid connecting
+accounts or searching for information you do not want processed by those
+services.
 
 OAuth credentials and tokens are stored locally in the ignored `credentials`
 directory. Keep that directory private and revoke Jarvis's Google access from
@@ -114,12 +120,20 @@ src/
   jarvis/
     agent.py                 # Agent setup and all integration tools
     main.py                  # Terminal interface and tool approvals
-    PROMPT.md                # Agent system instructions
+    prompts/
+      core.md                # Shared agent behavior and approval policy
+      gmail.md               # Gmail instructions
+      calendar.md            # Google Calendar instructions
+      tasks.md               # Google Tasks instructions
+      ddgs.md                # DDGS search instructions
+      wikipedia.md           # Wikipedia instructions
     integrations/
       g_auth.py              # Shared Google OAuth setup
       gmail.py               # Gmail tools
       calendar.py            # Google Calendar tools
       tasks.py               # Google Tasks tools
+      ddgs.py                # DDGS search tools
+      wikipedia.py           # Wikipedia tools
 pyproject.toml               # Package and dependency configuration
 uv.lock                      # Locked dependency versions
 ```

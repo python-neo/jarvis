@@ -8,6 +8,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+### 0.6.0 additions
+
+- Added Wikipedia article, section, and full-content tools.
+- Added DDGS web, news, image, video, book, and page-extraction tools.
+- Split agent instructions into shared and integration-specific prompt files.
+
+### 0.6.0 changes
+
+- Updated terminal output to render text blocks from structured responses.
+- Updated the configured model to `gpt-6-luna`.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added
@@ -65,7 +78,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Basic AI prompting
 
-[Unreleased]: https://github.com/python-neo/jarvis/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/python-neo/jarvis/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/python-neo/jarvis/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/python-neo/jarvis/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/python-neo/jarvis/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/python-neo/jarvis/compare/v0.2.0...v0.3.0

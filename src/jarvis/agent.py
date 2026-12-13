@@ -6,17 +6,29 @@ from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 
 from .integrations.calendar import get_calendar_tools
+from .integrations.ddgs import get_ddgs_tools
 from .integrations.gmail import get_gmail_tools
 from .integrations.tasks import get_tasks_tools
+from .integrations.wikipedia import get_wikipedia_tools
 
-PROMPT_PATH = Path (__file__).parent / "PROMPT.md"
+PROMPTS_DIR = Path (__file__).parent / "prompts"
 
 
 def get_system_prompt () -> str :
-    """Load the system prompt from the Markdown file."""
+    """Load the shared system prompt and all integration prompts."""
 
-    return PROMPT_PATH.read_text (
-        encoding = "utf-8"
+    prompt_files = [
+        PROMPTS_DIR / "core.md",
+        *sorted (
+            path
+            for path in PROMPTS_DIR.glob ("*.md")
+            if path.name != "core.md"
+        )
+    ]
+
+    return "\n\n".join (
+        path.read_text (encoding = "utf-8")
+        for path in prompt_files
     )
 
 
@@ -26,7 +38,9 @@ def get_tools () :
     tools = [
         *get_gmail_tools (),
         *get_calendar_tools (),
-        *get_tasks_tools ()
+        *get_tasks_tools (),
+        *get_wikipedia_tools (),
+        *get_ddgs_tools ()
     ]
 
     return tools
@@ -36,7 +50,7 @@ def get_agent (tools = None) :
     """Create and configure the Jarvis agent."""
 
     model = ChatOpenAI (
-        model = "gpt-5-nano"
+        model = "gpt-6-luna"
     )
 
     if tools is None :

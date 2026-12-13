@@ -116,7 +116,7 @@ def main () -> None :
                     agent,
                     config
                 )
-            # Google toolkit wrappers re-raise API failures as generic exceptions.
+
             except Exception as error :  # noqa: BLE001
                 console.print (
                     Text (
@@ -129,9 +129,23 @@ def main () -> None :
             response = result ["messages"] [-1]
 
             console.print ()
-            console.print (
-                Text (str (response.content))
-            )
+
+            if isinstance (response.content, str) :
+                console.print (
+                    Text (response.content)
+                )
+            else :
+                for block in response.content :
+                    if isinstance (block, dict) :
+                        if block.get ("type") == "text" :
+                            console.print (
+                                Text (block.get ("text", ""))
+                            )
+                    else :
+                        console.print (
+                            Text (str (block))
+                        )
+
             console.print ()
 
         except KeyboardInterrupt :
