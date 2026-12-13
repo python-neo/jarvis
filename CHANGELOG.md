@@ -8,15 +8,29 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
+### Added
+
+- Added a browser chat with sanitized Markdown responses and per-call service
+  approvals.
+- Added expandable tool names and arguments to approval cards.
+- Restored suggestion panels to the welcome screen.
+
+### Changed
+
+- Replaced the terminal CLI with a browser app started by `uv run jarvis`.
+- Moved portal files and all SVG assets into the `jarvis` package.
+
 ## [0.6.0] - 2026-12-13
 
-### 0.6.0 additions
+### Added
 
 - Added Wikipedia article, section, and full-content tools.
 - Added DDGS web, news, image, video, book, and page-extraction tools.
 - Split agent instructions into shared and integration-specific prompt files.
 
-### 0.6.0 changes
+### Changed
 
 - Updated terminal output to render text blocks from structured responses.
 - Updated the configured model to `gpt-6-luna`.
@@ -78,7 +92,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Basic AI prompting
 
-[Unreleased]: https://github.com/python-neo/jarvis/compare/v0.6.0...HEAD
+[Unreleased]:
+  https://github.com/python-neo/jarvis/compare/v0.7.0...HEAD
+[0.7.0]:
+  https://github.com/python-neo/jarvis/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/python-neo/jarvis/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/python-neo/jarvis/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/python-neo/jarvis/compare/v0.3.0...v0.4.0

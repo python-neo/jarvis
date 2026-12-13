@@ -15,4 +15,3 @@ wheels/
 # Project files
 .env
 /credentials
-/src/portal/

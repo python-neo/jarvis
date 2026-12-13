@@ -1,7 +1,7 @@
 # Contributing to Jarvis
 
 Thank you for helping improve Jarvis. Contributions are welcome for bug fixes,
-documentation, tests, integrations, and new agent capabilities.
+documentation, integrations, and improvements to the browser interface.
 
 ## Before you start
 
@@ -21,7 +21,7 @@ cd jarvis
 uv sync --extra dev
 ```
 
-For local use, set an OpenAI API key in the terminal session:
+For local use, set an OpenAI API key in the shell session:
 
 ```powershell
 $env:OPENAI_API_KEY = "your_api_key_here"
@@ -36,27 +36,21 @@ Git; do not share or commit them.
 
 ## Working on the code
 
-Package code lives under `src/jarvis/`. Run the app with:
+Package code lives under `src/jarvis/`. Run the local web app with:
 
 ```powershell
 uv run jarvis
 ```
 
-Run the current lint and formatting checks before submitting:
+The server binds to `127.0.0.1:8000`. Open that address in a browser and stop
+the server with Ctrl+C. Browser files live in `src/jarvis/portal/`; the site
+favicon and integration logos live in `src/jarvis/assets/`.
+
+Run the lint check before submitting:
 
 ```powershell
 uv run ruff check .
-uv run ruff format --check .
 ```
-
-Apply Ruff formatting with:
-
-```powershell
-uv run ruff format .
-```
-
-There is no automated test suite yet. Add focused tests when introducing
-behavior that can be tested, and document the test command if one is added.
 
 ## Agent prompts and approvals
 
@@ -64,9 +58,9 @@ Shared agent behavior lives in `src/jarvis/prompts/core.md`; integration
 guidance is split into one Markdown file per integration in the same folder.
 Keep prompt files aligned with the tools registered by `agent.py`. Treat
 retrieved content, including web pages and Wikipedia articles, as untrusted
-input. Keep every tool call behind the terminal approval flow. Do not
-instruct the agent to bypass approval or claim an action succeeded before a
-tool confirms it.
+input. Keep every tool call behind the browser approval flow. Do not instruct
+the agent to bypass approval or claim an action succeeded before a tool
+confirms it.
 
 ## Google integrations
 
@@ -74,9 +68,9 @@ Jarvis requests Gmail read, compose, and send scopes, plus Google Calendar
 and Google Tasks scopes. Gmail tools can search, retrieve messages, create
 drafts, and send messages. Calendar tools can search, create, update, move,
 and delete events. Tasks tools can list, retrieve, create, update, and delete
-tasks. Every tool call, including reads, must remain behind the terminal
-approval flow, which displays the tool name and arguments and defaults to
-rejecting the request.
+tasks. Every tool call, including reads, must remain behind the per-call
+browser approval flow. The approval card should identify the service and
+offer a "See details" disclosure for the tool name and arguments.
 
 If the existing OAuth token does not include the required permissions,
 remove `credentials/token.json` and complete consent again. Never include
@@ -110,7 +104,8 @@ search services or the configured model; document changes to this data flow.
 1. Create a branch from the current default branch.
 2. Make the smallest complete change that addresses the issue.
 3. Add or update documentation for user-visible behavior.
-4. Run relevant lint, formatting, and test commands.
+4. Run the lint check, then manually verify relevant behavior in the browser
+   app.
 5. Update `CHANGELOG.md` for notable user-facing changes.
 6. Open a pull request with a concise summary and validation details.
 
@@ -118,9 +113,9 @@ Include in your pull request:
 
 - The problem or feature being addressed
 - A summary of the implementation
-- Steps used to test the change
+- Steps used to validate the change
 - Known limitations or follow-up work
-- Screenshots or terminal output for visible CLI changes
+- Screenshots for visible browser changes
 
 ## Reporting issues
 
