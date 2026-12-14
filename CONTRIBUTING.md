@@ -30,9 +30,10 @@ $env:OPENAI_API_KEY = "your_api_key_here"
 To exercise the Google integrations, configure a Google Cloud project, enable
 the Gmail, Google Calendar, and Google Tasks APIs, and create OAuth
 credentials for a desktop application. Save the downloaded OAuth client file
-as `credentials/credentials.json` in the project root. Jarvis stores the
-shared OAuth token in `credentials/token.json`. These files are ignored by
-Git; do not share or commit them.
+as `credentials/credentials.json` in the project root. Jarvis requests
+service-wide scopes the first time an approved tool for that service runs
+and stores service-specific tokens in the ignored `credentials/` directory.
+Do not share or commit these files.
 
 ## Working on the code
 
@@ -60,25 +61,28 @@ Keep prompt files aligned with the tools registered by `agent.py`. Treat
 retrieved content, including web pages and Wikipedia articles, as untrusted
 input. Keep every tool call behind the browser approval flow. Do not instruct
 the agent to bypass approval or claim an action succeeded before a tool
-confirms it.
+confirms it. Keep Google OAuth lazy and request only the scope required by
+the approved tool. The browser may show activity statuses, but must not
+expose private model reasoning.
 
 ## Google integrations
 
-Jarvis requests Gmail read, compose, and send scopes, plus Google Calendar
-and Google Tasks scopes. Gmail tools can search, retrieve messages, create
+Jarvis requests Gmail read, compose, and send scopes when a Gmail tool first
+runs, and the required service scopes when Calendar or Tasks tools first run.
+Gmail tools can search, retrieve messages, create
 drafts, and send messages. Calendar tools can search, create, update, move,
 and delete events. Tasks tools can list, retrieve, create, update, and delete
 tasks. Every tool call, including reads, must remain behind the per-call
 browser approval flow. The approval card should identify the service and
 offer a "See details" disclosure for the tool name and arguments.
 
-If the existing OAuth token does not include the required permissions,
-remove `credentials/token.json` and complete consent again. Never include
+If a service token does not include the required permissions, remove that
+service's token from `credentials/` and complete consent again. Never include
 tokens in commits or issue reports.
 
 When changing these integrations:
 
-- Keep OAuth scopes limited to the minimum required.
+- Keep each service's OAuth scopes limited to the capabilities Jarvis uses.
 - Do not add capabilities or permissions without documenting them.
 - Do not log message bodies, access tokens, or client secrets.
 - Handle missing, invalid, expired, and revoked credentials explicitly.

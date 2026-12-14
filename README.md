@@ -4,7 +4,7 @@ Jarvis is an AI assistant for Gmail, Google Calendar, Google Tasks, web
 search, and Wikipedia. It helps you find information, manage your schedule,
 and keep track of tasks through a local browser-based chat.
 
-> **Current version:** 0.7.0. Jarvis is under active development and offers a
+> **Current version:** 0.7.1. Jarvis is under active development and offers a
 > browser chat with Gmail, Google Calendar, Google Tasks, DDGS search, and
 > Wikipedia integrations.
 
@@ -48,11 +48,14 @@ cd jarvis
 uv sync
 ```
 
-Set your OpenAI API key in the shell before starting Jarvis:
+Create a `.env` file in the project root and add your OpenAI API key:
 
-```powershell
-$env:OPENAI_API_KEY = "your_api_key_here"
+```dotenv
+OPENAI_API_KEY=your_api_key_here
 ```
+
+Jarvis loads this file when it initializes the AI model. Alternatively, set
+`OPENAI_API_KEY` in the process environment before launching Jarvis.
 
 To configure Google access:
 
@@ -62,15 +65,19 @@ To configure Google access:
    file.
 3. Create a `credentials` directory in the project root.
 4. Save the downloaded file as `credentials/credentials.json`.
-5. On first launch, complete the Google OAuth consent flow and grant the
-   requested Gmail, Calendar, and Tasks permissions.
+5. When you first approve a tool for a Google service, complete that
+   service's OAuth consent flow.
 
-Jarvis stores its OAuth token at `credentials/token.json`. The `credentials`
-directory and `.env` file are excluded from Git. Jarvis reads
-`OPENAI_API_KEY` from the process environment. If upgrading from an earlier
-version, remove the old token and complete Google consent again to grant the
-Gmail, Calendar, and Tasks permissions. Never commit or share credentials,
-API keys, OAuth client secrets, or tokens.
+Jarvis stores service-specific OAuth tokens in the ignored `credentials`
+directory. The `.env` file is also excluded from Git. Never commit or share
+credentials, API keys, OAuth client secrets, or tokens.
+
+Google authorization is requested only after you approve a Google tool.
+The first Gmail tool requests Gmail read, compose, and send permissions;
+Calendar and Tasks request their respective service permissions. Other tools
+for an already-authorized service reuse that service's token.
+An existing `credentials/token.json` is reused when it already grants all
+permissions required by that service.
 
 ## Run Jarvis
 
@@ -94,6 +101,8 @@ Show my incomplete tasks.
 Stop the server with Ctrl+C. Each page load starts a new conversation.
 Conversation history is not saved after a page reload or server restart.
 Every integration call, including searches and reads, requires approval.
+While a request is running, Jarvis displays a brief activity status; it does
+not expose private model reasoning.
 
 ## Privacy and access
 
@@ -136,6 +145,7 @@ src/
       wikipedia.md           # Wikipedia instructions
     integrations/
       g_auth.py              # Shared Google OAuth setup
+      lazy_tools.py          # Lazy Google service initialization
       gmail.py               # Gmail tools
       calendar.py            # Google Calendar tools
       tasks.py               # Google Tasks tools

@@ -8,6 +8,7 @@ const threadId = crypto.randomUUID ();
 
 let busy = false;
 let awaitingApproval = false;
+let progressTimer = null;
 
 const serviceLogoFiles = {
     Gmail: "gmail.svg",
@@ -78,6 +79,49 @@ function addMessage (content, role, extraClass = "", renderedHtml = null) {
     row.append (message);
     messages.append (row);
     chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+function startProgress () {
+    const row = document.createElement ("div");
+    const status = document.createElement ("div");
+
+    row.className = "message-row assistant-row";
+    status.className = "assistant-message progress-message";
+    status.setAttribute ("role", "status");
+    status.textContent = "Thinking...";
+    row.append (status);
+    messages.append (row);
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+
+    const updateStatus = async () => {
+        try {
+            const response = await fetch (
+                `/api/progress/${threadId}`
+            );
+            const result = await response.json ();
+
+            if (!response.ok) {
+                throw new Error (
+                    result.detail || "Progress is temporarily unavailable."
+                );
+            }
+
+            if (result.status) {
+                status.textContent = result.status;
+            }
+        } catch (error) {
+            status.textContent = `Still waiting for Jarvis: ${error.message}`;
+        }
+    };
+
+    updateStatus ();
+    progressTimer = window.setInterval (updateStatus, 500);
+
+    return () => {
+        window.clearInterval (progressTimer);
+        progressTimer = null;
+        row.remove ();
+    };
 }
 
 function addApprovalRequest (requests) {
@@ -199,6 +243,7 @@ function handleResult (result) {
 
 async function submitApprovals (choices, row) {
     setBusy (true);
+    const clearProgress = startProgress ();
 
     try {
         const result = await postJson ("/api/approval", {
@@ -208,6 +253,7 @@ async function submitApprovals (choices, row) {
             }))
         });
 
+        clearProgress ();
         row.remove ();
         awaitingApproval = false;
         input.disabled = false;
@@ -222,6 +268,7 @@ async function submitApprovals (choices, row) {
             button.disabled = false;
         });
     } finally {
+        clearProgress ();
         setBusy (false);
         updateSendButton ();
     }
@@ -253,20 +300,24 @@ form.addEventListener ("submit", async (event) => {
     addMessage (content, "user");
     input.value = "";
     setBusy (true);
+    const clearProgress = startProgress ();
 
     try {
         const result = await postJson ("/api/chat", {
             thread_id: threadId,
             message: content
         });
+        clearProgress ();
         handleResult (result);
     } catch (error) {
+        clearProgress ();
         addMessage (
             `Request failed: ${error.message}`,
             "assistant",
             "error"
         );
     } finally {
+        clearProgress ();
         setBusy (false);
         updateSendButton ();
 

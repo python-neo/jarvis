@@ -1,16 +1,14 @@
 from langchain_google_community import GmailToolkit
 from langchain_google_community.gmail.utils import build_gmail_service
 
-from .g_auth import get_credentials
+from .lazy_tools import create_lazy_tools
 
 
 def get_gmail_tools () -> list :
-    """Create an authenticated Gmail toolkit."""
+    """Create Gmail tools that authenticate only when invoked."""
 
-    api_resource = build_gmail_service (
-        credentials = get_credentials ()
+    return create_lazy_tools (
+        GmailToolkit,
+        "gmail",
+        build_gmail_service
     )
-
-    return GmailToolkit (
-        api_resource = api_resource
-    ).get_tools ()

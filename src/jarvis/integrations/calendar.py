@@ -1,16 +1,14 @@
 from langchain_google_community import CalendarToolkit
 from langchain_google_community.calendar.utils import build_calendar_service
 
-from .g_auth import get_credentials
+from .lazy_tools import create_lazy_tools
 
 
 def get_calendar_tools () -> list :
-    """Create an authenticated Calendar toolkit."""
+    """Create Calendar tools that authenticate only when invoked."""
 
-    api_resource = build_calendar_service (
-        credentials = get_credentials ()
+    return create_lazy_tools (
+        CalendarToolkit,
+        "calendar",
+        build_calendar_service
     )
-
-    return CalendarToolkit (
-        api_resource = api_resource
-    ).get_tools ()

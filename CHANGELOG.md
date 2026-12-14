@@ -8,6 +8,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-14
+
+### Added
+
+- Added request activity statuses without exposing private model reasoning.
+- Added lazy, per-service Google authorization.
+
+### Changed
+
+- Load the project-root `.env` file when initializing the AI model.
+- Initialize the agent before serving the portal without triggering Google
+  consent until an approved tool needs that service.
+- Request all required Gmail scopes when the first Gmail tool is approved;
+  Calendar and Tasks keep separate service scopes and tokens.
+- Return DDGS no-result and service errors to the agent as tool results.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added
@@ -93,7 +109,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Basic AI prompting
 
 [Unreleased]:
-  https://github.com/python-neo/jarvis/compare/v0.7.0...HEAD
+  https://github.com/python-neo/jarvis/compare/v0.7.1...HEAD
+[0.7.1]:
+  https://github.com/python-neo/jarvis/compare/v0.7.0...v0.7.1
 [0.7.0]:
   https://github.com/python-neo/jarvis/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/python-neo/jarvis/compare/v0.5.0...v0.6.0

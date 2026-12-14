@@ -1,6 +1,7 @@
 import logging
 import threading
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
@@ -9,13 +10,14 @@ import nh3
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 from markdown_it import MarkdownIt
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from .agent import get_agent
+from .agent import MissingOpenAIAPIKeyError, get_agent
 
 LOGGER = logging.getLogger (__name__)
 PACKAGE_DIR = Path (__file__).resolve ().parent
@@ -84,6 +86,36 @@ class InvalidApprovalError (Exception) :
     pass
 
 
+class ChatProgressHandler (BaseCallbackHandler) :
+    def __init__ (self, update_status : Callable [[str], None]) -> None :
+        self.update_status = update_status
+
+    def on_llm_start (
+        self,
+        serialized : dict [str, Any],
+        prompts : list [str],
+        **kwargs : Any
+    ) -> None :
+        self.update_status ("Thinking...")
+
+    def on_tool_start (
+        self,
+        serialized : dict [str, Any],
+        input_str : str,
+        **kwargs : Any
+    ) -> None :
+        tool_name = serialized.get ("name", "tool")
+        service = _service_for_tool (tool_name)
+        status = {
+            "Gmail": "Working with Gmail...",
+            "Google Calendar": "Working with Google Calendar...",
+            "Google Tasks": "Working with Google Tasks...",
+            "Wikipedia": "Searching Wikipedia...",
+            "Web search": "Searching the web..."
+        }.get (service, "Using a tool...")
+        self.update_status (status)
+
+
 def _message_text (content : Any) -> str :
     if isinstance (content, str) :
         return content
@@ -120,7 +152,11 @@ def _service_for_tool (tool_name : str) -> str :
     if "gmail" in normalized_name or "email" in normalized_name:
         return "Gmail"
 
-    if "calendar" in normalized_name or "event" in normalized_name:
+    if (
+        "calendar" in normalized_name
+        or "event" in normalized_name
+        or normalized_name == "get_current_datetime"
+    ) :
         return "Google Calendar"
 
     if "task" in normalized_name:
@@ -195,23 +231,12 @@ def _response_from_result (
 def create_app (
     agent_factory : Callable [[], Any] = get_agent
 ) -> FastAPI :
-    app = FastAPI (title = "Jarvis")
-    app.mount (
-        "/assets",
-        StaticFiles (directory = str (ASSETS_DIR)),
-        name = "assets"
-    )
-    app.mount (
-        "/portal",
-        StaticFiles (directory = str (PORTAL_DIR)),
-        name = "portal"
-    )
-
     agent_instance = None
     agent_lock = threading.Lock ()
     session_locks : dict [str, threading.Lock] = {}
     session_locks_lock = threading.Lock ()
     pending_requests : dict [str, int] = {}
+    progress_by_thread : dict [str, str] = {}
 
     def get_session_lock (thread_id : str) -> threading.Lock :
         with session_locks_lock :
@@ -229,6 +254,26 @@ def create_app (
 
             return agent_instance
 
+    @asynccontextmanager
+    async def lifespan (_app : FastAPI) :
+        await run_in_threadpool (get_agent_instance)
+        yield
+
+    app = FastAPI (
+        title = "Jarvis",
+        lifespan = lifespan
+    )
+    app.mount (
+        "/assets",
+        StaticFiles (directory = str (ASSETS_DIR)),
+        name = "assets"
+    )
+    app.mount (
+        "/portal",
+        StaticFiles (directory = str (PORTAL_DIR)),
+        name = "portal"
+    )
+
     def process_chat (request : ChatRequest) -> ChatResponse :
         thread_id = str (request.thread_id)
 
@@ -242,7 +287,15 @@ def create_app (
             config = RunnableConfig (
                 configurable = {
                     "thread_id": thread_id
-                }
+                },
+                callbacks = [
+                    ChatProgressHandler (
+                        lambda status: progress_by_thread.__setitem__ (
+                            thread_id,
+                            status
+                        )
+                    )
+                ]
             )
             result = get_agent_instance ().invoke (
                 {
@@ -290,7 +343,15 @@ def create_app (
             config = RunnableConfig (
                 configurable = {
                     "thread_id": thread_id
-                }
+                },
+                callbacks = [
+                    ChatProgressHandler (
+                        lambda status: progress_by_thread.__setitem__ (
+                            thread_id,
+                            status
+                        )
+                    )
+                ]
             )
             result = get_agent_instance ().invoke (
                 Command (
@@ -311,6 +372,12 @@ def create_app (
     async def index () -> FileResponse :
         return FileResponse (PORTAL_DIR / "index.html")
 
+    @app.get ("/api/progress/{thread_id}")
+    async def progress (thread_id : UUID) -> dict [str, str | None] :
+        return {
+            "status": progress_by_thread.get (str (thread_id))
+        }
+
     @app.post ("/api/chat", response_model = ChatResponse)
     async def chat (request : ChatRequest) -> ChatResponse :
         if not request.message.strip () :
@@ -319,11 +386,19 @@ def create_app (
                 detail = "Message must not be blank."
             )
 
+        thread_id = str (request.thread_id)
+        progress_by_thread [thread_id] = "Thinking..."
+
         try :
             return await run_in_threadpool (process_chat, request)
         except PendingApprovalError as error :
             raise HTTPException (
                 status_code = 409,
+                detail = str (error)
+            ) from error
+        except MissingOpenAIAPIKeyError as error :
+            raise HTTPException (
+                status_code = 503,
                 detail = str (error)
             ) from error
         except Exception as error :
@@ -332,9 +407,14 @@ def create_app (
                 status_code = 500,
                 detail = "Jarvis could not complete the request."
             ) from error
+        finally :
+            progress_by_thread.pop (thread_id, None)
 
     @app.post ("/api/approval", response_model = ChatResponse)
     async def approval (request : ApprovalRequest) -> ChatResponse :
+        thread_id = str (request.thread_id)
+        progress_by_thread [thread_id] = "Using the approved tool..."
+
         try :
             return await run_in_threadpool (process_approval, request)
         except PendingApprovalError as error :
@@ -353,6 +433,8 @@ def create_app (
                 status_code = 500,
                 detail = "Jarvis could not complete the approved tool call."
             ) from error
+        finally :
+            progress_by_thread.pop (thread_id, None)
 
     return app
 

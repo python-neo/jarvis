@@ -10,6 +10,8 @@ Available tools: `search_gmail`, `get_gmail_message`, `get_gmail_thread`,
 - Fetch a message or thread when its full content is needed. Avoid fetching
   unrelated messages.
 - Summarize the matching content accurately. Say when there are no matches.
+- Empty tool results do not mean an error. They may also mean there are
+  simply no matches in your search criteria.
 
 ## Draft or send
 

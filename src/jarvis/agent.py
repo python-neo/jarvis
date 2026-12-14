@@ -1,5 +1,7 @@
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.agents.middleware import HumanInTheLoopMiddleware, InterruptOnConfig
 from langchain_openai import ChatOpenAI
@@ -12,6 +14,11 @@ from .integrations.tasks import get_tasks_tools
 from .integrations.wikipedia import get_wikipedia_tools
 
 PROMPTS_DIR = Path (__file__).parent / "prompts"
+PROJECT_ROOT = Path (__file__).resolve ().parents [2]
+
+
+class MissingOpenAIAPIKeyError (RuntimeError) :
+    pass
 
 
 def get_system_prompt () -> str :
@@ -48,6 +55,14 @@ def get_tools () :
 
 def get_agent (tools = None) :
     """Create and configure the Jarvis agent."""
+
+    load_dotenv (PROJECT_ROOT / ".env")
+
+    if not os.environ.get ("OPENAI_API_KEY") :
+        raise MissingOpenAIAPIKeyError (
+            "OPENAI_API_KEY is not set. Add it to the project-root .env file "
+            "or set it in your environment, then restart Jarvis."
+        )
 
     model = ChatOpenAI (
         model = "gpt-6-luna"

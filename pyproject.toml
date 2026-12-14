@@ -1,6 +1,6 @@
 [project]
 name = "jarvis"
-version = "0.7.0"
+version = "0.7.1"
 description = "An AI assistant for Gmail, Google Calendar, Google Tasks, DDGS search, and Wikipedia."
 readme = "README.md"
 authors = [
