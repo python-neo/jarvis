@@ -14,8 +14,10 @@ const serviceLogoFiles = {
     Gmail: "gmail.svg",
     "Google Calendar": "google-calendar.svg",
     "Google Tasks": "google-tasks.svg",
+    Weather: "weather.svg",
     Wikipedia: "wikipedia.svg",
-    "Web search": "duckduckgo.svg"
+    "Web search": "duckduckgo.svg",
+    Context7: "context7.svg"
 };
 
 function createServiceLogo (service) {

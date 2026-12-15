@@ -1,12 +1,13 @@
 # Jarvis
 
-Jarvis is an AI assistant for Gmail, Google Calendar, Google Tasks, web
-search, and Wikipedia. It helps you find information, manage your schedule,
-and keep track of tasks through a local browser-based chat.
+Jarvis is an AI assistant for Gmail, Google Calendar, Google Tasks, weather,
+web search, Context7 documentation, and Wikipedia. It helps you find
+information, manage your schedule, and keep track of tasks through a local
+browser-based chat.
 
-> **Current version:** 0.7.1. Jarvis is under active development and offers a
-> browser chat with Gmail, Google Calendar, Google Tasks, DDGS search, and
-> Wikipedia integrations.
+> **Current version:** 0.8.0. Jarvis is under active development and offers a
+> browser chat with Gmail, Google Calendar, Google Tasks, Weather, DDGS,
+> Context7, and Wikipedia integrations.
 
 ## What it can do
 
@@ -17,6 +18,8 @@ and keep track of tasks through a local browser-based chat.
 - List, retrieve, create, update, and delete Google Tasks
 - Search the web, news, images, videos, and books with DDGS
 - Extract readable content from a relevant web page
+- Check current conditions, forecasts, weather summaries, and alerts
+- Retrieve current, version-specific programming documentation with Context7
 - Search Wikipedia articles and retrieve article sections or full text
 - Render assistant responses as sanitized Markdown
 - Keep conversation history in memory for the current browser session
@@ -33,6 +36,7 @@ tool name and arguments.
 
 - Python 3.12 or newer
 - [uv](https://docs.astral.sh/uv/)
+- Node.js with `npx` (used by the Weather and Context7 MCP servers)
 - An OpenAI API key
 - A Google Cloud project with the Gmail, Google Calendar, and Google Tasks
   APIs enabled
@@ -52,10 +56,14 @@ Create a `.env` file in the project root and add your OpenAI API key:
 
 ```dotenv
 OPENAI_API_KEY=your_api_key_here
+# Optional: enables Context7 documentation tools
+CONTEXT7_API_KEY=your_context7_api_key_here
 ```
 
 Jarvis loads this file when it initializes the AI model. Alternatively, set
 `OPENAI_API_KEY` in the process environment before launching Jarvis.
+`CONTEXT7_API_KEY` is optional; set it in `.env` or the process environment
+to enable Context7. Jarvis starts without Context7 when the key is absent.
 
 To configure Google access:
 
@@ -106,13 +114,15 @@ not expose private model reasoning.
 
 ## Privacy and access
 
-Jarvis sends prompts and retrieved email, calendar, task, or Wikipedia
-content to the configured OpenAI model to generate responses. Google tools
-can also send email and change calendar events or tasks after you approve
-each tool call. DDGS search queries are sent to external search services,
-and extracted page content may be sent to the configured model. Review the
-data-handling terms of the services you use and avoid connecting accounts or
-searching for information you do not want processed by those services.
+Jarvis sends prompts and retrieved email, calendar, task, weather, Context7,
+or Wikipedia content to the configured OpenAI model to generate responses.
+Google tools can also send email and change calendar events or tasks after
+you approve each tool call. DDGS search queries go to external search
+services; weather requests send the requested location to the Weather
+provider; Context7 receives library documentation queries. Extracted page
+content may be sent to the configured model. Review the data-handling terms
+of the services you use and avoid connecting accounts or searching for
+information you do not want processed by those services.
 
 OAuth credentials and tokens are stored locally in the ignored `credentials`
 directory. Keep that directory private and revoke Jarvis's Google access from
@@ -131,6 +141,8 @@ src/
       gmail.svg
       google-calendar.svg
       google-tasks.svg
+      weather.svg
+      context7.svg
       wikipedia.svg
     portal/                  # Browser chat interface
       index.html
@@ -142,6 +154,8 @@ src/
       calendar.md            # Google Calendar instructions
       tasks.md               # Google Tasks instructions
       ddgs.md                # DDGS search instructions
+      weather.md             # Weather instructions
+      context7.md            # Context7 documentation instructions
       wikipedia.md           # Wikipedia instructions
     integrations/
       g_auth.py              # Shared Google OAuth setup
@@ -150,6 +164,8 @@ src/
       calendar.py            # Google Calendar tools
       tasks.py               # Google Tasks tools
       ddgs.py                # DDGS search tools
+      weather.py             # Weather MCP tools
+      context7.py            # Optional Context7 MCP tools
       wikipedia.py           # Wikipedia tools
 pyproject.toml               # Package and dependency configuration
 uv.lock                      # Locked dependency versions

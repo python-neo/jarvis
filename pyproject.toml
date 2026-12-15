@@ -1,19 +1,20 @@
 [project]
 name = "jarvis"
-version = "0.7.1"
-description = "An AI assistant for Gmail, Google Calendar, Google Tasks, DDGS search, and Wikipedia."
+version = "0.8.0"
+description = "An AI assistant for Gmail, Google Calendar, Google Tasks, weather, web search, Context7, and Wikipedia."
 readme = "README.md"
 authors = [
     { name = "Aarav Agarwal", email = "279409447+python-neo@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "ddgs>=9.16.1",
+    "ddgs[mcp]>=9.16.1",
     "fastapi>=0.115.0",
     "google-api-python-client>=2.202.0",
     "google-auth-oauthlib>=1.5.0",
     "langchain-google-community[calendar,gmail]>=5.1.1",
     "langchain-openai>=1.8.5",
+    "langchain[mcp]>=1.4.0",
     "langgraph>=1.2.24",
     "markdown-it-py>=3.0.0",
     "nh3>=0.2.21",

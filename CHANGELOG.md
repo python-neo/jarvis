@@ -8,6 +8,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-15
+
+### Added
+
+- Added Weather tools for current conditions, forecasts, summaries, and
+  alerts.
+- Added optional Context7 tools for current, version-specific library
+  documentation. Set `CONTEXT7_API_KEY` to enable them.
+- Added integration-aware approval cards and activity statuses for Weather
+  and Context7.
+
+### Changed
+
+- Run agent and web chat operations asynchronously to support MCP tool
+  discovery and invocation.
+- Run DDGS search and page extraction through its MCP server.
+- Require Node.js with `npx` for the Weather and Context7 MCP servers.
+
 ## [0.7.1] - 2026-12-14
 
 ### Added
@@ -109,7 +127,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Basic AI prompting
 
 [Unreleased]:
-  https://github.com/python-neo/jarvis/compare/v0.7.1...HEAD
+  https://github.com/python-neo/jarvis/compare/v0.8.0...HEAD
+[0.8.0]:
+  https://github.com/python-neo/jarvis/compare/v0.7.1...v0.8.0
 [0.7.1]:
   https://github.com/python-neo/jarvis/compare/v0.7.0...v0.7.1
 [0.7.0]:

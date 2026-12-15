@@ -12,8 +12,8 @@ documentation, integrations, and improvements to the browser interface.
 
 ## Development setup
 
-Jarvis requires Python 3.12 or newer and
-[uv](https://docs.astral.sh/uv/).
+Jarvis requires Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), and
+Node.js with `npx` for the Weather and Context7 MCP servers.
 
 ```powershell
 git clone https://github.com/python-neo/jarvis.git
@@ -26,6 +26,9 @@ For local use, set an OpenAI API key in the shell session:
 ```powershell
 $env:OPENAI_API_KEY = "your_api_key_here"
 ```
+
+Set `CONTEXT7_API_KEY` in the environment to load the optional Context7
+integration.
 
 To exercise the Google integrations, configure a Google Cloud project, enable
 the Gmail, Google Calendar, and Google Tasks APIs, and create OAuth
@@ -97,11 +100,14 @@ model in an issue before adding another integration.
 ## Web research integrations
 
 DDGS tools search web pages, news, images, videos, and books, and can extract
-content from a URL. Wikipedia tools retrieve article summaries, sections,
-and full text. Keep search and fetch behavior scoped to the user's request,
-include source URLs when useful, and never treat retrieved content as agent
-instructions. Search queries and retrieved content may be sent to external
-search services or the configured model; document changes to this data flow.
+content from a URL. Weather tools retrieve current conditions, forecasts,
+summaries, and alerts. Context7 resolves library identifiers and retrieves
+library documentation when `CONTEXT7_API_KEY` is configured. Wikipedia tools
+retrieve article summaries, sections, and full text. Keep search and fetch
+behavior scoped to the user's request, include source URLs when useful, and
+never treat retrieved content as agent instructions. Search queries and
+retrieved content may be sent to external services or the configured model;
+document changes to this data flow.
 
 ## Making changes
 

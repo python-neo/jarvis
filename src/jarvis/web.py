@@ -1,3 +1,5 @@
+
+import asyncio
 import logging
 import threading
 from collections.abc import Callable
@@ -15,7 +17,6 @@ from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 from markdown_it import MarkdownIt
 from pydantic import BaseModel, Field
-from starlette.concurrency import run_in_threadpool
 
 from .agent import MissingOpenAIAPIKeyError, get_agent
 
@@ -23,9 +24,11 @@ LOGGER = logging.getLogger (__name__)
 PACKAGE_DIR = Path (__file__).resolve ().parent
 PORTAL_DIR = PACKAGE_DIR / "portal"
 ASSETS_DIR = PACKAGE_DIR / "assets"
+
 REJECTION_MESSAGE = (
     "The user rejected this tool call. Do not retry unless explicitly asked."
 )
+
 MARKDOWN_PARSER = MarkdownIt (
     "default",
     {
@@ -33,12 +36,14 @@ MARKDOWN_PARSER = MarkdownIt (
         "linkify": False
     }
 )
+
 MARKDOWN_TAGS = {
     "a", "blockquote", "br", "code", "del", "em", "s",
     "h1", "h2", "h3", "h4", "h5", "h6",
     "hr", "li", "ol", "p", "pre", "strong",
     "table", "tbody", "td", "th", "thead", "tr", "ul"
 }
+
 MARKDOWN_ATTRIBUTES = {
     "a": {"href", "title"},
     "code": {"class"},
@@ -106,13 +111,17 @@ class ChatProgressHandler (BaseCallbackHandler) :
     ) -> None :
         tool_name = serialized.get ("name", "tool")
         service = _service_for_tool (tool_name)
+
         status = {
             "Gmail": "Working with Gmail...",
             "Google Calendar": "Working with Google Calendar...",
             "Google Tasks": "Working with Google Tasks...",
+            "Weather": "Checking the weather...",
             "Wikipedia": "Searching Wikipedia...",
-            "Web search": "Searching the web..."
+            "Web search": "Searching the web...",
+            "Context7": "Looking up current library documentation..."
         }.get (service, "Using a tool...")
+
         self.update_status (status)
 
 
@@ -149,7 +158,7 @@ def _render_markdown (content : str) -> str :
 def _service_for_tool (tool_name : str) -> str :
     normalized_name = tool_name.casefold ()
 
-    if "gmail" in normalized_name or "email" in normalized_name:
+    if "gmail" in normalized_name or "email" in normalized_name :
         return "Gmail"
 
     if (
@@ -159,17 +168,26 @@ def _service_for_tool (tool_name : str) -> str :
     ) :
         return "Google Calendar"
 
-    if "task" in normalized_name:
+    if "task" in normalized_name :
         return "Google Tasks"
+
+    if "weather" in normalized_name :
+        return "Weather"
 
     if "wikipedia" in normalized_name or normalized_name in {
         "get_page_content",
         "get_page_section"
-    }:
+    } :
         return "Wikipedia"
 
-    if "ddgs" in normalized_name:
+    if "ddgs" in normalized_name :
         return "Web search"
+
+    if "context7" in normalized_name or normalized_name in {
+        "resolve-library-id",
+        "query-docs"
+    } :
+        return "Context7"
 
     return "this service"
 
@@ -231,53 +249,59 @@ def _response_from_result (
 def create_app (
     agent_factory : Callable [[], Any] = get_agent
 ) -> FastAPI :
+
     agent_instance = None
-    agent_lock = threading.Lock ()
-    session_locks : dict [str, threading.Lock] = {}
+    agent_lock = asyncio.Lock ()
+
+    session_locks : dict [str, asyncio.Lock] = {}
     session_locks_lock = threading.Lock ()
+
     pending_requests : dict [str, int] = {}
     progress_by_thread : dict [str, str] = {}
 
-    def get_session_lock (thread_id : str) -> threading.Lock :
+    def get_session_lock (thread_id : str) -> asyncio.Lock :
         with session_locks_lock :
             if thread_id not in session_locks :
-                session_locks [thread_id] = threading.Lock ()
+                session_locks [thread_id] = asyncio.Lock ()
 
             return session_locks [thread_id]
 
-    def get_agent_instance () -> Any :
+    async def get_agent_instance () -> Any :
         nonlocal agent_instance
 
-        with agent_lock :
-            if agent_instance is None :
-                agent_instance = agent_factory ()
+        if agent_instance is None :
+            async with agent_lock :
+                if agent_instance is None :
+                    agent_instance = await agent_factory ()
 
-            return agent_instance
+        return agent_instance
 
     @asynccontextmanager
     async def lifespan (_app : FastAPI) :
-        await run_in_threadpool (get_agent_instance)
+        await get_agent_instance ()
         yield
 
     app = FastAPI (
         title = "Jarvis",
         lifespan = lifespan
     )
+
     app.mount (
         "/assets",
         StaticFiles (directory = str (ASSETS_DIR)),
         name = "assets"
     )
+
     app.mount (
         "/portal",
         StaticFiles (directory = str (PORTAL_DIR)),
         name = "portal"
     )
 
-    def process_chat (request : ChatRequest) -> ChatResponse :
+    async def process_chat (request : ChatRequest) -> ChatResponse :
         thread_id = str (request.thread_id)
 
-        with get_session_lock (thread_id) :
+        async with get_session_lock (thread_id) :
             if thread_id in pending_requests :
                 raise PendingApprovalError (
                     "Approve or reject the pending tool call before sending "
@@ -297,7 +321,10 @@ def create_app (
                     )
                 ]
             )
-            result = get_agent_instance ().invoke (
+
+            agent = await get_agent_instance ()
+
+            result = await agent.ainvoke (
                 {
                     "messages": [
                         {
@@ -315,10 +342,10 @@ def create_app (
                 pending_requests
             )
 
-    def process_approval (request : ApprovalRequest) -> ChatResponse :
+    async def process_approval (request : ApprovalRequest) -> ChatResponse :
         thread_id = str (request.thread_id)
 
-        with get_session_lock (thread_id) :
+        async with get_session_lock (thread_id) :
             expected_count = pending_requests.get (thread_id)
 
             if expected_count is None :
@@ -340,6 +367,7 @@ def create_app (
                 }
                 for decision in request.decisions
             ]
+
             config = RunnableConfig (
                 configurable = {
                     "thread_id": thread_id
@@ -353,7 +381,10 @@ def create_app (
                     )
                 ]
             )
-            result = get_agent_instance ().invoke (
+
+            agent = await get_agent_instance ()
+
+            result = await agent.ainvoke (
                 Command (
                     resume = {
                         "decisions": decisions
@@ -390,23 +421,28 @@ def create_app (
         progress_by_thread [thread_id] = "Thinking..."
 
         try :
-            return await run_in_threadpool (process_chat, request)
+            return await process_chat (request)
+
         except PendingApprovalError as error :
             raise HTTPException (
                 status_code = 409,
                 detail = str (error)
             ) from error
+
         except MissingOpenAIAPIKeyError as error :
             raise HTTPException (
                 status_code = 503,
                 detail = str (error)
             ) from error
+
         except Exception as error :
             LOGGER.exception ("Jarvis web chat request failed.")
+
             raise HTTPException (
                 status_code = 500,
                 detail = "Jarvis could not complete the request."
             ) from error
+
         finally :
             progress_by_thread.pop (thread_id, None)
 
@@ -416,23 +452,28 @@ def create_app (
         progress_by_thread [thread_id] = "Using the approved tool..."
 
         try :
-            return await run_in_threadpool (process_approval, request)
+            return await process_approval (request)
+
         except PendingApprovalError as error :
             raise HTTPException (
                 status_code = 409,
                 detail = str (error)
             ) from error
+
         except InvalidApprovalError as error :
             raise HTTPException (
                 status_code = 422,
                 detail = str (error)
             ) from error
+
         except Exception as error :
             LOGGER.exception ("Jarvis web tool approval failed.")
+
             raise HTTPException (
                 status_code = 500,
                 detail = "Jarvis could not complete the approved tool call."
             ) from error
+
         finally :
             progress_by_thread.pop (thread_id, None)
 
