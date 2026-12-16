@@ -8,6 +8,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
+### Added
+
+- Added optional GitHub MCP tools, enabled with
+  `GITHUB_PERSONAL_ACCESS_TOKEN`.
+- Added persistent local Memory tools and guidance. Memory data is stored in
+  `.jarvis/memory.jsonl` and is used only when requested.
+- Added GitHub and Memory approval cards with service logos and activity
+  statuses.
+
+### Changed
+
+- Consolidated DDGS, Weather, GitHub, Context7, and Memory server setup in
+  `integrations/mcp.py`.
+- Added GitHub and Memory prompts and documented their setup and data storage.
+- Use independent MCP client connections to avoid proxy session reuse across
+  concurrent requests.
+
 ## [0.8.0] - 2026-12-15
 
 ### Added
@@ -127,7 +146,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Basic AI prompting
 
 [Unreleased]:
-  https://github.com/python-neo/jarvis/compare/v0.8.0...HEAD
+  https://github.com/python-neo/jarvis/compare/v0.9.0...HEAD
+[0.9.0]:
+  https://github.com/python-neo/jarvis/compare/v0.8.0...v0.9.0
 [0.8.0]:
   https://github.com/python-neo/jarvis/compare/v0.7.1...v0.8.0
 [0.7.1]:

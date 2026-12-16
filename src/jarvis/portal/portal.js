@@ -17,7 +17,9 @@ const serviceLogoFiles = {
     Weather: "weather.svg",
     Wikipedia: "wikipedia.svg",
     "Web search": "duckduckgo.svg",
-    Context7: "context7.svg"
+    Context7: "context7.svg",
+    GitHub: "github.svg",
+    Memory: "memory.svg"
 };
 
 function createServiceLogo (service) {

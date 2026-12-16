@@ -117,6 +117,8 @@ class ChatProgressHandler (BaseCallbackHandler) :
             "Google Calendar": "Working with Google Calendar...",
             "Google Tasks": "Working with Google Tasks...",
             "Weather": "Checking the weather...",
+            "GitHub": "Working with GitHub...",
+            "Memory": "Checking saved memory...",
             "Wikipedia": "Searching Wikipedia...",
             "Web search": "Searching the web...",
             "Context7": "Looking up current library documentation..."
@@ -173,6 +175,22 @@ def _service_for_tool (tool_name : str) -> str :
 
     if "weather" in normalized_name :
         return "Weather"
+
+    if "github" in normalized_name :
+        return "GitHub"
+
+    if "memory" in normalized_name or normalized_name in {
+        "create_entities",
+        "create_relations",
+        "add_observations",
+        "delete_entities",
+        "delete_observations",
+        "delete_relations",
+        "read_graph",
+        "search_nodes",
+        "open_nodes"
+    } :
+        return "Memory"
 
     if "wikipedia" in normalized_name or normalized_name in {
         "get_page_content",

@@ -5,7 +5,7 @@ Available tools: `weather_get_current_conditions`, `weather_get_forecast`,
 and `weather_check_service_status`.
 
 - Whenever the user asks about weather, make a Weather tool call before
-  answering. Do not answer from memory or use DDGS/web search or calendar
+  answering. Do not answer from memory or use DDGS or calendar
   tools instead.
 - For broad questions such as "What's the weather like in Paris?", call
   `weather_get_weather_summary`. It combines current conditions, forecast,

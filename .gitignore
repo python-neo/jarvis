@@ -16,3 +16,4 @@ wheels/
 .env
 /credentials
 /tests
+/.jarvis

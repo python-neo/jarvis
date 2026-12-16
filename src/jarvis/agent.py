@@ -1,5 +1,4 @@
 
-import asyncio
 import os
 from pathlib import Path
 
@@ -10,11 +9,9 @@ from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 
 from .integrations.calendar import get_calendar_tools
-from .integrations.context7 import get_context7_tools
-from .integrations.ddgs import get_ddgs_tools
 from .integrations.gmail import get_gmail_tools
+from .integrations.mcp import get_mcp_tools
 from .integrations.tasks import get_tasks_tools
-from .integrations.weather import get_weather_tools
 from .integrations.wikipedia import get_wikipedia_tools
 
 PROMPTS_DIR = Path (__file__).parent / "prompts"
@@ -46,20 +43,14 @@ def get_system_prompt () -> str :
 async def get_tools () :
     """Load tools from the available integrations."""
 
-    ddgs_tools, weather_tools, context7_tools = await asyncio.gather (
-        get_ddgs_tools (),
-        get_weather_tools (),
-        get_context7_tools ()
-    )
+    mcp_tools = await get_mcp_tools ()
 
     tools = [
         *get_gmail_tools (),
         *get_calendar_tools (),
         *get_tasks_tools (),
         *get_wikipedia_tools (),
-        *ddgs_tools,
-        *weather_tools,
-        *context7_tools
+        *mcp_tools
     ]
 
     return tools

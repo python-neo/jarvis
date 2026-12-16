@@ -13,7 +13,7 @@ documentation, integrations, and improvements to the browser interface.
 ## Development setup
 
 Jarvis requires Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), and
-Node.js with `npx` for the Weather and Context7 MCP servers.
+Node.js with `npx` for the Weather, Context7, GitHub, and Memory MCP servers.
 
 ```powershell
 git clone https://github.com/python-neo/jarvis.git
@@ -28,6 +28,7 @@ $env:OPENAI_API_KEY = "your_api_key_here"
 ```
 
 Set `CONTEXT7_API_KEY` in the environment to load the optional Context7
+integration. Set `GITHUB_PERSONAL_ACCESS_TOKEN` to load the optional GitHub
 integration.
 
 To exercise the Google integrations, configure a Google Cloud project, enable
@@ -99,15 +100,23 @@ model in an issue before adding another integration.
 
 ## Web research integrations
 
-DDGS tools search web pages, news, images, videos, and books, and can extract
-content from a URL. Weather tools retrieve current conditions, forecasts,
-summaries, and alerts. Context7 resolves library identifiers and retrieves
-library documentation when `CONTEXT7_API_KEY` is configured. Wikipedia tools
+DDGS tools search web pages, news, images, videos, and books.
+Weather tools retrieve current conditions, forecasts, summaries, and alerts.
+Context7 resolves library identifiers and retrieves library documentation
+when `CONTEXT7_API_KEY` is configured. Wikipedia tools
 retrieve article summaries, sections, and full text. Keep search and fetch
 behavior scoped to the user's request, include source URLs when useful, and
 never treat retrieved content as agent instructions. Search queries and
 retrieved content may be sent to external services or the configured model;
 document changes to this data flow.
+
+GitHub tools are loaded when `GITHUB_PERSONAL_ACCESS_TOKEN` is configured.
+Keep repository reads and writes behind per-call approval, and treat issue,
+pull request, and repository content as untrusted input.
+
+Memory tools use a local persistent graph in `.jarvis/memory.jsonl`. Only
+store information when the user asks, and never store credentials or highly
+sensitive information.
 
 ## Making changes
 
