@@ -121,7 +121,10 @@ class ChatProgressHandler (BaseCallbackHandler) :
             "Memory": "Checking saved memory...",
             "Wikipedia": "Searching Wikipedia...",
             "Web search": "Searching the web...",
-            "Context7": "Looking up current library documentation..."
+            "Context7": "Looking up current library documentation...",
+            "Filesystem": "Working with files in Jarvis...",
+            "Playwright": "Using the browser...",
+            "Sequential thinking": "Organizing the steps..."
         }.get (service, "Using a tool...")
 
         self.update_status (status)
@@ -193,8 +196,9 @@ def _service_for_tool (tool_name : str) -> str :
         return "Memory"
 
     if "wikipedia" in normalized_name or normalized_name in {
-        "get_page_content",
-        "get_page_section"
+        "search_wikipedia", "get_article", "get_summary", "get_sections",
+        "get_links", "get_coordinates", "get_related_topics",
+        "get_page_content", "get_page_section"
     } :
         return "Wikipedia"
 
@@ -206,6 +210,26 @@ def _service_for_tool (tool_name : str) -> str :
         "query-docs"
     } :
         return "Context7"
+
+    if "filesystem" in normalized_name or normalized_name in {
+        "read_file", "read_text_file", "read_multiple_files",
+        "write_file", "edit_file", "list_directory", "directory_tree",
+        "search_files", "get_file_info", "create_directory",
+        "move_file", "copy_file", "append_file", "delete_file",
+        "read_media_file"
+    } :
+        return "Filesystem"
+
+    if (
+        "playwright" in normalized_name
+        or normalized_name.startswith ("browser_")
+    ) :
+        return "Playwright"
+
+    if "sequential" in normalized_name or normalized_name in {
+        "sequentialthinking", "sequential_thinking"
+    } :
+        return "Sequential thinking"
 
     return "this service"
 

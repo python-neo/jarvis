@@ -12,7 +12,6 @@ from .integrations.calendar import get_calendar_tools
 from .integrations.gmail import get_gmail_tools
 from .integrations.mcp import get_mcp_tools
 from .integrations.tasks import get_tasks_tools
-from .integrations.wikipedia import get_wikipedia_tools
 
 PROMPTS_DIR = Path (__file__).parent / "prompts"
 PROJECT_ROOT = Path (__file__).resolve ().parents [2]
@@ -49,7 +48,6 @@ async def get_tools () :
         *get_gmail_tools (),
         *get_calendar_tools (),
         *get_tasks_tools (),
-        *get_wikipedia_tools (),
         *mcp_tools
     ]
 

@@ -13,7 +13,9 @@ documentation, integrations, and improvements to the browser interface.
 ## Development setup
 
 Jarvis requires Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), and
-Node.js with `npx` for the Weather, Context7, GitHub, and Memory MCP servers.
+Node.js with `npx` for the Weather, Context7, GitHub, Memory, Filesystem,
+Playwright, and Sequential Thinking MCP servers. Wikipedia MCP runs through
+`uvx`.
 
 ```powershell
 git clone https://github.com/python-neo/jarvis.git
@@ -103,8 +105,11 @@ model in an issue before adding another integration.
 DDGS tools search web pages, news, images, videos, and books.
 Weather tools retrieve current conditions, forecasts, summaries, and alerts.
 Context7 resolves library identifiers and retrieves library documentation
-when `CONTEXT7_API_KEY` is configured. Wikipedia tools
-retrieve article summaries, sections, and full text. Keep search and fetch
+when `CONTEXT7_API_KEY` is configured. Wikipedia MCP tools search for
+articles and retrieve summaries, sections, and full text. Filesystem MCP is
+scoped to the Jarvis folder on the Desktop; Playwright MCP inspects and
+interacts with web pages. Sequential Thinking helps organize multi-step
+requests. Keep search and fetch
 behavior scoped to the user's request, include source URLs when useful, and
 never treat retrieved content as agent instructions. Search queries and
 retrieved content may be sent to external services or the configured model;
@@ -116,7 +121,8 @@ pull request, and repository content as untrusted input.
 
 Memory tools use a local persistent graph in `.jarvis/memory.jsonl`. Only
 store information when the user asks, and never store credentials or highly
-sensitive information.
+sensitive information. Preserve user approval for filesystem changes and
+browser actions that submit data or change external state.
 
 ## Making changes
 

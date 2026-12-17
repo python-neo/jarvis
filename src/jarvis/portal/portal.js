@@ -19,7 +19,10 @@ const serviceLogoFiles = {
     "Web search": "duckduckgo.svg",
     Context7: "context7.svg",
     GitHub: "github.svg",
-    Memory: "memory.svg"
+    Memory: "memory.svg",
+    Filesystem: "filesystem.svg",
+    Playwright: "playwright.svg",
+    "Sequential thinking": "sequential-thinking.svg"
 };
 
 function createServiceLogo (service) {

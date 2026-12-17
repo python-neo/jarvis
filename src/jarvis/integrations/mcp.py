@@ -6,7 +6,8 @@ from fastmcp import ClientGroup
 from langchain.mcp import MCPAdapter
 
 PROJECT_ROOT = Path (__file__).resolve ().parents [3]
-
+JARVIS_FOLDER = Path ().home () / "Desktop" / "Jarvis"
+JARVIS_FOLDER.mkdir (parents = True, exist_ok = True)
 
 def _get_mcp_config () -> dict :
     """Build the configured MCP server map without requiring optional keys."""
@@ -30,6 +31,38 @@ def _get_mcp_config () -> dict :
                 "WEATHER_UNITS" : "metric",
                 "ENABLED_TOOLS" : "basic"
             }
+        },
+        "filesystem" : {
+            "command" : "cmd",
+            "args" : [
+                "/c",
+                "npx",
+                "-y",
+                "@modelcontextprotocol/server-filesystem",
+                str (JARVIS_FOLDER)
+            ]
+        },
+        "playwright" : {
+            "command" : "cmd",
+            "args" : [
+                "/c",
+                "npx",
+                "-y",
+                "@playwright/mcp"
+            ]
+        },
+        "sequential-thinking" : {
+            "command" : "cmd",
+            "args" : [
+                "/c",
+                "npx",
+                "-y",
+                "@modelcontextprotocol/server-sequential-thinking"
+            ]
+        },
+        "wikipedia" : {
+            "command" : "cmd",
+            "args" : ["/c", "uvx", "wikipedia-mcp"]
         }
     }
 
@@ -84,7 +117,7 @@ def _get_mcp_config () -> dict :
 
 
 async def get_mcp_tools () -> list :
-    """Load the configured DDGS, Weather, GitHub, Context7, and Memory tools."""
+    """Load the configured MCP tools for search, research, files, and more."""
 
     client_group = ClientGroup.from_config (_get_mcp_config ())
 

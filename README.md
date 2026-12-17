@@ -1,13 +1,13 @@
 # Jarvis
 
-Jarvis is an AI assistant for Gmail, Google Calendar, Google Tasks, GitHub,
-weather, web search, Context7 documentation, memory, and Wikipedia. It
-helps you find information, manage your schedule, and keep track of tasks
-through a local browser-based chat.
+Jarvis is a local browser-based AI assistant for Gmail, Google Calendar,
+Google Tasks, GitHub, web research, local files, and browser workflows. It
+also connects to Weather, Context7, Wikipedia, Memory, and Sequential
+Thinking through MCP servers.
 
 > **Current version:** 0.9.0. Jarvis is under active development and offers a
-> browser chat with Gmail, Google Calendar, Google Tasks, GitHub, Weather,
-> DDGS, Context7, Memory, and Wikipedia integrations.
+> browser chat with Google services, DDGS, Weather, Context7, GitHub,
+> Memory, Wikipedia, Filesystem, Playwright, and Sequential Thinking.
 
 ## What it can do
 
@@ -22,7 +22,10 @@ through a local browser-based chat.
 - Check current conditions, forecasts, weather summaries, and alerts
 - Retrieve current, version-specific programming documentation with Context7
 - Save and recall user-requested preferences with local memory
-- Search Wikipedia articles and retrieve article sections or full text
+- Search Wikipedia articles and retrieve summaries, sections, and full text
+- Search and read files in the dedicated `Desktop/Jarvis` folder
+- Open web pages and summarize their visible content with Playwright
+- Organize complex multi-step requests with Sequential Thinking
 - Render assistant responses as sanitized Markdown
 - Keep conversation history in memory for the current browser session
 - Use OpenAI's `gpt-6-luna` model to respond to prompts
@@ -38,8 +41,8 @@ tool name and arguments.
 
 - Python 3.12 or newer
 - [uv](https://docs.astral.sh/uv/)
-- Node.js with `npx` (used by Weather, Context7, GitHub, and Memory MCP
-  servers)
+- Node.js with `npx` (used by the Weather, Context7, GitHub, Memory,
+  Filesystem, Playwright, and Sequential Thinking MCP servers)
 - An OpenAI API key
 - A Google Cloud project with the Gmail, Google Calendar, and Google Tasks
   APIs enabled
@@ -73,7 +76,11 @@ to enable Context7. Jarvis starts without Context7 when the key is absent.
 environment to enable GitHub tools. Jarvis starts without GitHub when the
 token is absent.
 Memory is stored locally in `.jarvis/memory.jsonl` and persists between
-server launches.
+server launches. Wikipedia MCP runs with `uvx`, which is installed alongside
+`uv`.
+The Filesystem MCP server is limited to `Desktop/Jarvis`, which Jarvis
+creates if needed. Playwright reads and interacts with browser pages when
+requested; each browser tool call requires approval.
 
 To configure Google access:
 
@@ -125,8 +132,9 @@ not expose private model reasoning.
 ## Privacy and access
 
 Jarvis sends prompts and retrieved email, calendar, task, GitHub, weather,
-Context7, memory, or Wikipedia content to the configured OpenAI model to
-generate responses.
+Context7, memory, Wikipedia, local file, or browser content to the configured
+OpenAI model to generate responses. Sequential Thinking is used to organize
+complex tasks; private model reasoning is not shown in the chat.
 Google tools can also send email and change calendar events or tasks after
 you approve each tool call. DDGS receives search queries; weather requests
 send the requested location to the Weather provider; Context7
@@ -159,6 +167,9 @@ src/
       github.svg
       memory.svg
       wikipedia.svg
+      filesystem.svg
+      playwright.svg
+      sequential-thinking.svg
     portal/                  # Browser chat interface
       index.html
       portal.js
@@ -174,14 +185,16 @@ src/
       memory.md              # Memory instructions
       github.md              # GitHub instructions
       wikipedia.md           # Wikipedia instructions
+      filesystem.md          # Filesystem instructions
+      playwright.md          # Browser interaction instructions
+      sequential-thinking.md # Multi-step planning guidance
     integrations/
       g_auth.py              # Shared Google OAuth setup
       lazy_tools.py          # Lazy Google service initialization
       gmail.py               # Gmail tools
       calendar.py            # Google Calendar tools
       tasks.py               # Google Tasks tools
-      mcp.py                 # DDGS, Weather, GitHub, Context7, Memory MCP tools
-      wikipedia.py           # Wikipedia tools
+      mcp.py                 # MCP server configuration and tool loading
 pyproject.toml               # Package and dependency configuration
 uv.lock                      # Locked dependency versions
 ```
